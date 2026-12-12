@@ -57,21 +57,13 @@ Config file:
 ## Workflow hay dùng
 
 1. Mở Herdr bằng `herdr`
-2. `ctrl+t` hoặc `prefix+t` để mở Herdr Picker Plus
+2. `ctrl+t` hoặc `prefix+t` để mở Herdr Navigator
 3. Chọn workspace/project/dir/agent/server
 4. `Ctrl-S` trong picker để lọc server, Enter sẽ tạo/focus workspace `server: NAME` và chạy `ssh NAME`
-5. `prefix+shift+f` để mở file viewer read-only cạnh pane hiện tại
+5. `prefix+r` để mở file viewer read-only trong tab riêng
 6. Split pane cho app + log + agent
-7. `prefix+r` để mở Reviewr khi muốn đọc diff + comment lại cho agent
-8. Dùng `prefix+d` để detach khi xong
-9. Vào lại bằng `herdr` hoặc chọn workspace từ picker
-
-## Reviewr nhanh
-
-- Mở/tắt sidebar: `prefix+r`
-- Theme: `catppuccin-latte`, theo Herdr `[theme].name`
-- Trong Reviewr: `Tab` đổi pane, `j/k` di chuyển, `v` chọn dòng, `c` comment, `s` gửi comment về agent
-- Config plugin: `~/.config/herdr/plugins/config/persiyanov.reviewr/config.toml`
+7. Dùng `prefix+d` để detach khi xong
+8. Vào lại bằng `herdr` hoặc chọn workspace từ picker
 
 ## Terminal helper
 
@@ -85,8 +77,8 @@ Config file:
 ## Ghi chú
 
 - Mouse đang bật.
-- `ctrl+t` và `prefix+t` mở Herdr Picker Plus.
-- `prefix+shift+f` mở `herdr-file-viewer`.
+- `ctrl+t` và `prefix+t` mở Herdr Navigator.
+- `prefix+r` mở `herdr-file-viewer`.
 - `prefix+f` / `prefix+s` vẫn là workspace picker built-in của Herdr.
 - Theme đang map theo palette tmux của mình.
 - Herdr config này được stow từ repo dotfiles.

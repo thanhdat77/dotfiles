@@ -1,0 +1,15 @@
+# Fallback for repos with no .pre-commit-config.yaml (picked by ~/.git-template/hooks/pre-commit).
+# Uses the uv-tool yapf/ruff; style comes from ~/.config/yapf/style and ~/.config/ruff/ruff.toml.
+repos:
+  - repo: local
+    hooks:
+      - id: yapf
+        name: yapf
+        entry: yapf -i
+        language: system
+        types: [python]
+      - id: ruff
+        name: ruff check
+        entry: ruff check
+        language: system
+        types: [python]

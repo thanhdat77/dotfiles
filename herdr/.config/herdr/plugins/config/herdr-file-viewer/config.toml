@@ -1,0 +1,7 @@
+# herdr-file-viewer config
+# `e` opens selected file in this editor. `code` is not installed here.
+editor = "nvim"
+
+# Narrow file tree, leave more room for preview.
+tree_width = 25
+tree_max_cols = 24

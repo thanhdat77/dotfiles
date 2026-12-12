@@ -31,6 +31,16 @@ After install:
 exec zsh
 ```
 
+### Python format-on-commit
+
+Set up the global YAPF/Ruff pre-commit hook once per machine:
+
+```bash
+./install-formater.sh
+```
+
+New repositories receive the hook automatically. For repositories cloned earlier, run `git init` once in that repository. If YAPF rewrites a file during commit, stage it with `git add -u` and commit again.
+
 ## Update / Repair
 
 Re-check installed tools and reinstall missing ones:

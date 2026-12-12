@@ -29,5 +29,9 @@ vim.api.nvim_create_autocmd("ColorScheme", {
 vim.opt.autowrite = true
 vim.opt.autowriteall = true
 
--- Don't wrap long lines
-vim.opt.wrap = false
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "text",
+  callback = function()
+    vim.opt_local.wrap = false
+  end,
+})

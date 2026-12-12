@@ -1,0 +1,107 @@
+# LAN SFTP services derived from ~/.ssh/config.
+# Uses the same private key; do not add passwords here.
+
+[services.s110]
+type = "sftp"
+host = "192.168.3.110"
+user = "datnt1"
+port = 22
+key_file = "~/.ssh/datnt1"
+
+[services.s87]
+type = "sftp"
+host = "192.168.3.87"
+user = "datnt1"
+port = 22
+key_file = "~/.ssh/datnt1"
+
+[services.s189]
+type = "sftp"
+host = "192.168.2.189"
+user = "datnt1"
+port = 22
+key_file = "~/.ssh/datnt1"
+
+[services.s88]
+type = "sftp"
+host = "192.168.3.88"
+user = "datnt1"
+port = 22
+key_file = "~/.ssh/datnt1"
+
+[services.s89]
+type = "sftp"
+host = "192.168.3.89"
+user = "datnt1"
+port = 22
+key_file = "~/.ssh/datnt1"
+
+[services.s90]
+type = "sftp"
+host = "192.168.3.90"
+user = "datnt1"
+port = 22
+key_file = "~/.ssh/datnt1"
+
+[services.s92]
+type = "sftp"
+host = "192.168.3.92"
+user = "datnt1"
+port = 22
+key_file = "~/.ssh/datnt1"
+
+[services.s136]
+type = "sftp"
+host = "192.168.3.136"
+user = "datnt1"
+port = 22
+key_file = "~/.ssh/datnt1"
+
+[services.s126]
+type = "sftp"
+host = "192.168.3.126"
+user = "datnt1"
+port = 22
+key_file = "~/.ssh/datnt1"
+
+[services.s127]
+type = "sftp"
+host = "192.168.3.127"
+user = "datnt1"
+port = 22
+key_file = "~/.ssh/datnt1"
+
+[services.s174]
+type = "sftp"
+host = "192.168.2.174"
+user = "datnt1"
+port = 22
+key_file = "~/.ssh/datnt1"
+
+[services.s211]
+type = "sftp"
+host = "192.168.2.211"
+user = "datnt1"
+port = 22
+key_file = "~/.ssh/datnt1"
+
+[services.c121]
+type = "sftp"
+host = "192.168.3.121"
+user = "datnt1"
+port = 22
+key_file = "~/.ssh/datnt1"
+
+[services.sedu140]
+type = "sftp"
+host = "192.168.3.140"
+user = "datnt1"
+port = 22
+key_file = "~/.ssh/datnt1"
+
+[services.c131]
+type = "sftp"
+host = "192.168.3.131"
+user = "datnt1"
+port = 22
+key_file = "~/.ssh/datnt1"

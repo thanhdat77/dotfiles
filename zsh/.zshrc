@@ -114,8 +114,11 @@ function _queue_herdr_workdir_cmd() {
 }
 zle -N _queue_herdr_workdir_cmd
 
-export EDITOR=nvim
+# Herdr opens scrollback through $EDITOR; this wrapper presents it as Markdown.
+export HERDR_SCROLLBACK_EDITOR=nvim
+export EDITOR="$HOME/.local/bin/herdr-scrollback-editor"
 export VISUAL=nvim
+export NVIM_APPNAME=nvim-minimax
 
 function zvm_after_init() {
   bindkey -M emacs "^T" _queue_herdr_workdir_cmd
@@ -148,6 +151,7 @@ alias -s sh='bash'
 alias c="clear"
 alias e="exit"
 alias vim="nvim"
+alias h=herdr
 
 export TMUX_CONF="$HOME/.tmux.conf"
 # Tmux
@@ -248,3 +252,4 @@ esac
 
 # opencode
 export PATH=/home/fenix/.opencode/bin:$PATH
+export PATH="$PATH:$HOME/go/bin"

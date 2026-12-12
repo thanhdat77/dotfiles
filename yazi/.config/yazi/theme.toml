@@ -1,0 +1,4 @@
+# Force the Catppuccin Latte light flavor even when the terminal reports dark mode.
+[flavor]
+dark = "catppuccin-latte"
+light = "catppuccin-latte"

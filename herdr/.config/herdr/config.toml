@@ -26,7 +26,7 @@ onboarding = false
 # red = "#ff6188"
 # green = "#a6e3a1"
 
-name = "catppuccin-latte"
+name = "one-light"
 auto_switch = false
 [terminal]
 # Executable used for new interactive panes.
@@ -53,6 +53,7 @@ auto_switch = false
 # Check herdr.dev for remote agent-detection manifest updates in the background.
 # manifest_check = true
 
+channel = "stable"
 [keys]
 # Prefix key to enter prefix mode (default: "ctrl+b")
 # Examples: "ctrl+b", "f12", "esc", "-"
@@ -100,8 +101,8 @@ edit_scrollback = "prefix+e"
 # cycle_pane_next = "prefix+tab"
 # cycle_pane_previous = "prefix+shift+tab"
 # last_pane = ""          # optional, unset by default; bind e.g. "prefix+tab" for global back-and-forth
-# split_vertical = "prefix+v"
-# split_horizontal = "prefix+minus"
+split_vertical = "prefix+|"
+split_horizontal = "prefix+minus"
 # close_pane = "prefix+x"
 # zoom = "prefix+z"       # legacy alias: fullscreen
 #@ Custom: tmux-like maximize current pane.
@@ -140,6 +141,13 @@ type = "plugin_action"
 command = "herdr-navigator.open"
 description = "Herdr Navigator"
 
+#@ QuickLook: open a visible file or URL from the focused pane.
+[[keys.command]]
+key = "prefix+v"
+type = "plugin_action"
+command = "herdr-quicklook.hint"
+description = "open visible link or file"
+
 #@ Jump to the previous Navigator workspace.
 [[keys.command]]
 key = "prefix+l"
@@ -156,17 +164,33 @@ description = "smart server tab"
 
 #@ Git-aware read-only file viewer in its own tab.
 [[keys.command]]
-key = "prefix+f"
+key = "prefix+r"
 type = "plugin_action"
 command = "herdr-file-viewer.open-file-viewer-tab"
 description = "file viewer"
 
-#@ Reviewr code-review sidebar.
+#@ Native floating scratch terminal.
 [[keys.command]]
-key = "prefix+r"
-type = "plugin_action"
-command = "persiyanov.reviewr.toggle"
-description = "review sidebar"
+key = "prefix+f"
+type = "popup"
+command = "exec ${SHELL:-/bin/sh} -l"
+description = "floating terminal"
+width = "80%"
+height = "80%"
+
+#@ Lazygit full-pane overlay.
+[[keys.command]]
+key = "prefix+g"
+type = "pane"
+command = "lazygit"
+description = "Lazygit overlay"
+
+#@ Yazi full-pane overlay.
+[[keys.command]]
+key = "prefix+n"
+type = "pane"
+command = "yazi"
+description = "Yazi overlay"
 
 # Legacy indexed shortcut config is still parsed for compatibility.
 # Prefer switch_tab, switch_workspace, and focus_agent for new configs.
@@ -196,6 +220,7 @@ description = "review sidebar"
 # Set false to let the terminal handle normal clicks, such as Cmd-clicking URLs.
 # Pane apps like lazygit and btop can still receive mouse when they request it.
 # mouse_capture = true
+copy_on_select = true
 
 # Optional modifier that forwards right-click hold/drag gestures to pane apps instead of opening Herdr's pane menu.
 # Empty/off disables this. Shift is intentionally unsupported because terminals commonly reserve Shift+mouse.
@@ -235,6 +260,14 @@ show_agent_labels_on_pane_borders = true
 
 # Background notification popup delivery
 agent_panel_sort = "priority"
+
+[ui.sidebar.agents]
+row_gap = 2
+rows = [["state_icon", "machine", "workspace", "tab"], ["agent"], ["terminal_title_stripped"]]
+
+[ui.sidebar.spaces]
+row_gap = 2
+
 [ui.toast]
 # off = disable pop-up notifications
 # herdr = show in-app toasts

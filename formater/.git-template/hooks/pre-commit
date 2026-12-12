@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Global pre-commit hook (copied into every repo by `git init` / `git clone` through
+# init.templateDir = ~/.git-template, stowed from ~/dotfiles/formater).
+#
+# - Repo with .pre-commit-config.yaml: its own pre-commit config decides.
+# - Repo with its own formatter config (ruff / black) but no yapf config: its style wins,
+#   so only `ruff check` runs here — never reformat a repo to someone else's style.
+# - Any other repo: yapf (global style ~/.config/yapf/style) then `ruff check` on the
+#   staged .py files. If yapf changed a file the commit stops: `git add -u && git commit`.
+# Skip once: git commit --no-verify
+set -uo pipefail
+
+root="$(git rev-parse --show-toplevel)" || exit 0
+cd "$root" || exit 0
+
+if [ -f .pre-commit-config.yaml ]; then
+    if command -v pre-commit >/dev/null 2>&1; then
+        exec pre-commit run --hook-stage pre-commit
+    fi
+    echo "pre-commit hook: .pre-commit-config.yaml found but pre-commit is not installed" >&2
+    exit 0
+fi
+
+mapfile -t files < <(git diff --cached --name-only --diff-filter=ACMR -- '*.py')
+[ "${#files[@]}" -eq 0 ] && exit 0
+
+has_yapf_config() {
+    [ -f .style.yapf ] && return 0
+    [ -f setup.cfg ] && grep -q '^\[yapf\]' setup.cfg && return 0
+    [ -f pyproject.toml ] && grep -q '^\[tool\.yapf\]' pyproject.toml && return 0
+    return 1
+}
+has_other_formatter() {
+    [ -f ruff.toml ] || [ -f .ruff.toml ] && return 0
+    [ -f pyproject.toml ] && grep -qE '^\[tool\.(ruff|black)' pyproject.toml && return 0
+    return 1
+}
+
+status=0
+if has_yapf_config || ! has_other_formatter; then
+    if command -v yapf >/dev/null 2>&1; then
+        before="$(git diff -- "${files[@]}" | sha1sum)"
+        yapf -i -- "${files[@]}" || status=1
+        after="$(git diff -- "${files[@]}" | sha1sum)"
+        if [ "$before" != "$after" ]; then
+            echo "yapf reformatted staged files. Review, then: git add -u && git commit" >&2
+            status=1
+        fi
+    else
+        echo "pre-commit hook: yapf not installed (uv tool install yapf==0.43.0)" >&2
+    fi
+fi
+
+if command -v ruff >/dev/null 2>&1; then
+    ruff check --force-exclude -- "${files[@]}" || status=1
+else
+    echo "pre-commit hook: ruff not installed (uv tool install ruff)" >&2
+fi
+exit "$status"
