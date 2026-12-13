@@ -45,9 +45,17 @@ fi
 
 # --- FZF (bindings + completion) ---
 if command -v fzf >/dev/null 2>&1; then
-    # Debian/Ubuntu path
-    [ -f /usr/share/doc/fzf/examples/key-bindings.zsh ] && source /usr/share/doc/fzf/examples/key-bindings.zsh
-    [ -f /usr/share/doc/fzf/examples/completion.zsh ] && source /usr/share/doc/fzf/examples/completion.zsh
+    if fzf --zsh >/dev/null 2>&1; then
+        eval "$(fzf --zsh)"
+    elif [ -f /usr/share/fzf/key-bindings.zsh ]; then
+        # Arch / Omarchy path
+        source /usr/share/fzf/key-bindings.zsh
+        [ -f /usr/share/fzf/completion.zsh ] && source /usr/share/fzf/completion.zsh
+    else
+        # Debian/Ubuntu path
+        [ -f /usr/share/doc/fzf/examples/key-bindings.zsh ] && source /usr/share/doc/fzf/examples/key-bindings.zsh
+        [ -f /usr/share/doc/fzf/examples/completion.zsh ] && source /usr/share/doc/fzf/examples/completion.zsh
+    fi
 fi
 
 # --- Sesh completion ---
@@ -81,9 +89,11 @@ if command -v fdfind >/dev/null 2>&1 && ! command -v fd >/dev/null 2>&1; then
     alias fd="fdfind"
 fi
 
-# --- Clipboard (WSL) ---
+# --- Clipboard (Wayland / WSL) ---
 if command -v wl-copy >/dev/null 2>&1; then
     alias clip="wl-copy"
+elif command -v win32yank.exe >/dev/null 2>&1; then
+    alias clip="win32yank.exe -i --crlf"
 fi
 
 # --- Atuin (shell history) ---
@@ -114,11 +124,17 @@ function _queue_herdr_workdir_cmd() {
 }
 zle -N _queue_herdr_workdir_cmd
 
-# Herdr opens scrollback through $EDITOR; this wrapper presents it as Markdown.
+# Herdr opens scrollback through $EDITOR; fall back to nvim when wrapper isn't installed.
 export HERDR_SCROLLBACK_EDITOR=nvim
-export EDITOR="$HOME/.local/bin/herdr-scrollback-editor"
+if [ -x "$HOME/.local/bin/herdr-scrollback-editor" ]; then
+  export EDITOR="$HOME/.local/bin/herdr-scrollback-editor"
+else
+  export EDITOR=nvim
+fi
 export VISUAL=nvim
-export NVIM_APPNAME=nvim-minimax
+if [ -d "$HOME/.config/nvim-minimax" ]; then
+  export NVIM_APPNAME=nvim-minimax
+fi
 
 function zvm_after_init() {
   bindkey -M emacs "^T" _queue_herdr_workdir_cmd
@@ -153,9 +169,10 @@ alias e="exit"
 alias vim="nvim"
 alias h=herdr
 
-export TMUX_CONF="$HOME/.tmux.conf"
-# Tmux
-alias tmux="tmux -f $TMUX_CONF"
+if [ -f "$HOME/.tmux.conf" ]; then
+  export TMUX_CONF="$HOME/.tmux.conf"
+  alias tmux="tmux -f $TMUX_CONF"
+fi
 # Keep tmux pane_current_path in sync with shell CWD.
 # Special case: show full ssh command in the tmux window name while ssh is running.
 autoload -Uz add-zsh-hook

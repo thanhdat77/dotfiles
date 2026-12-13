@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # install.sh — Fresh machine setup: runs installs, stows dotfiles, syncs nvim
-# Usage: bash setup/install.sh
+# Usage:
+#   bash setup/install.sh                  # full setup
+#   bash setup/install.sh --minimal        # minimal: zsh, nvim, atuin
+#   bash setup/install.sh zsh nvim atuin   # selected stow packages
 
 set -euo pipefail
 
@@ -12,28 +15,45 @@ info() { printf '   %s\n' "$*"; }
 log() { [ "$VERBOSE" = "1" ] && printf '   %s\n' "$*" || true; }
 have() { command -v "$1" >/dev/null 2>&1; }
 
-bash "$DOTFILES_DIR/setup/linux_install.sh"
-bash "$DOTFILES_DIR/setup/cargo_install.sh"
-bash "$DOTFILES_DIR/setup/update.sh"
+MINIMAL=0
+SELECTED_PKGS=()
+if [ "${1:-}" = "--minimal" ]; then
+  MINIMAL=1
+  SELECTED_PKGS=(zsh nvim atuin herdr)
+elif [ "$#" -gt 0 ]; then
+  SELECTED_PKGS=("$@")
+else
+  SELECTED_PKGS=(zsh tmux starship yazi scripts atuin nvim sesh television lazygit herdr)
+fi
+
+if [ "$MINIMAL" = "1" ]; then
+  bash "$DOTFILES_DIR/setup/linux_install.sh" --minimal
+else
+  bash "$DOTFILES_DIR/setup/linux_install.sh"
+  bash "$DOTFILES_DIR/setup/cargo_install.sh"
+  bash "$DOTFILES_DIR/setup/update.sh"
+fi
 
 # stow dotfiles
-say "stow dotfiles"
+say "stow dotfiles (${SELECTED_PKGS[*]})"
 cd "$DOTFILES_DIR"
 
-STOW_LINKS=(
-  "$HOME/.zshrc"
-  "$HOME/.zprofile"
-  "$HOME/.tmux.conf"
-  "$HOME/.config/starship"
-  "$HOME/.config/yazi"
-  "$HOME/.config/sesh"
-  "$HOME/.config/television"
-  "$HOME/.config/atuin"
-  "$HOME/.config/nvim"
-  "$HOME/.config/lazygit/config.yml"
-  "$HOME/.config/herdr/config.toml"
-  "$HOME/custom_scripts"
-)
+STOW_LINKS=()
+for pkg in "${SELECTED_PKGS[@]}"; do
+  case "$pkg" in
+    zsh)        STOW_LINKS+=("$HOME/.zshrc" "$HOME/.zprofile") ;;
+    tmux)       STOW_LINKS+=("$HOME/.tmux.conf" "$HOME/.tmux.resurrect.conf" "$HOME/.tmux.theme.conf") ;;
+    starship)   STOW_LINKS+=("$HOME/.config/starship") ;;
+    yazi)       STOW_LINKS+=("$HOME/.config/yazi") ;;
+    sesh)       STOW_LINKS+=("$HOME/.config/sesh") ;;
+    television) STOW_LINKS+=("$HOME/.config/television") ;;
+    atuin)      STOW_LINKS+=("$HOME/.config/atuin") ;;
+    nvim)       STOW_LINKS+=("$HOME/.config/nvim") ;;
+    lazygit)    STOW_LINKS+=("$HOME/.config/lazygit/config.yml") ;;
+    herdr)      STOW_LINKS+=("$HOME/.config/herdr/config.toml" "$HOME/.config/herdr/plugins") ;;
+    scripts)    STOW_LINKS+=("$HOME/custom_scripts") ;;
+  esac
+done
 
 bash "$DOTFILES_DIR/setup/backup_existing.sh" "${STOW_LINKS[@]}"
 
@@ -44,10 +64,13 @@ for link in "${STOW_LINKS[@]}"; do
   elif [ -f "$link" ]; then
     rm "$link"
     log "Removed old file: $link"
+  elif [ -d "$link" ]; then
+    rm -rf "$link"
+    log "Removed backed-up directory: $link"
   fi
 done
 
-for pkg in zsh tmux starship yazi scripts atuin nvim sesh television lazygit herdr; do
+for pkg in "${SELECTED_PKGS[@]}"; do
   if stow -t "$HOME" "$pkg" 2>/dev/null; then
     info "stow $pkg — ok"
   else
@@ -56,8 +79,8 @@ for pkg in zsh tmux starship yazi scripts atuin nvim sesh television lazygit her
 done
 
 # nvim plugin sync
-say "nvim plugin sync"
-if have nvim; then
+if printf '%s\n' "${SELECTED_PKGS[@]}" | grep -qx nvim && have nvim; then
+  say "nvim plugin sync"
   info "Syncing lazy.nvim plugins..."
   nvim --headless "+Lazy! sync" +qa 2>&1 || true
 fi

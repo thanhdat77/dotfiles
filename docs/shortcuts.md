@@ -57,7 +57,7 @@
 | `prefix + Space` | Send prefix to pane | Switch to last session/client |
 | `Ctrl+F` | Sent to app in pane | Captured by tmux for sesh picker |
 | copy-mode `v` | Default behavior | Begin visual selection |
-| copy-mode `Ctrl+Shift+C` | No default binding | Copy selection to `win32yank.exe` |
+| copy-mode `Ctrl+Shift+C` | No default binding | Copy selection via `wl-copy` (Wayland) / `win32yank.exe` (WSL) |
 
 Default resize still available:
 
@@ -71,4 +71,4 @@ Default resize still available:
 | Key | Action |
 |-----|--------|
 | `v` | Begin selection |
-| `Ctrl+Shift+C` | Copy to clipboard via `win32yank.exe` |
+| `Ctrl+Shift+C` | Copy to clipboard via `wl-copy` (Wayland) / `win32yank.exe` (WSL) |

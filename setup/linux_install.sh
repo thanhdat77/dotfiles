@@ -1,28 +1,78 @@
 #!/usr/bin/env bash
 # linux_install.sh — Install system packages, shell, and binaries
-# Stages: 1) apt  2) oh-my-zsh  3) prompt/tools  4) GitHub binaries
+# Supports Arch/Omarchy (pacman) and Ubuntu/Debian (apt)
 
 set -euo pipefail
 
 VERBOSE="${VERBOSE:-0}"
+MINIMAL=0
+[ "${1:-}" = "--minimal" ] && MINIMAL=1
 
 say() { printf '\n\033[1;32m==\033[0m %s\n' "$*"; }
 info() { printf '   %s\n' "$*"; }
 log() { [ "$VERBOSE" = "1" ] && printf '   %s\n' "$*" || true; }
 have() { command -v "$1" >/dev/null 2>&1; }
 
-UBUNTU_VER=$(lsb_release -rs 2>/dev/null | cut -d. -f1)
-UBUNTU_VER=${UBUNTU_VER:-0}
+IS_ARCH=0
+if have pacman; then
+  IS_ARCH=1
+fi
+
+install_arch_pkgs() {
+  local missing=()
+  local pkg
+  for pkg in "$@"; do
+    pacman -Q "$pkg" >/dev/null 2>&1 || missing+=("$pkg")
+  done
+  if [ "${#missing[@]}" -eq 0 ]; then
+    info "All Arch packages already installed."
+    return 0
+  fi
+  info "Installing Arch packages: ${missing[*]}"
+  if have omarchy-pkg-add && [ -t 0 ]; then
+    omarchy-pkg-add "${missing[@]}"
+  elif [ -t 0 ]; then
+    sudo pacman -S --needed --noconfirm "${missing[@]}"
+  elif have pkexec; then
+    pkexec /usr/bin/pacman -S --needed --noconfirm "${missing[@]}"
+  else
+    sudo pacman -S --needed --noconfirm "${missing[@]}"
+  fi
+}
 
 # base packages
 say "STAGE 1: base packages"
-sudo apt update -qq || true
-sudo apt install -y git curl unzip wget zsh build-essential tmux stow || true
-
-TPM_DIR="$HOME/.tmux/plugins/tpm"
-if [ ! -d "$TPM_DIR" ]; then
-    git clone https://github.com/tmux-plugins/tpm "$TPM_DIR" || true
+if [ "$IS_ARCH" = "1" ]; then
+  if [ "$MINIMAL" = "1" ]; then
+    install_arch_pkgs \
+      git curl unzip zsh stow atuin neovim \
+      fzf zoxide starship ripgrep fd bat eza wl-clipboard
+  else
+    install_arch_pkgs \
+      git curl unzip wget zsh base-devel tmux stow \
+      fzf zoxide neovim starship ripgrep fd bat eza \
+      broot atuin tealdeer yazi television tree wl-clipboard
+  fi
+else
+  UBUNTU_VER=$(lsb_release -rs 2>/dev/null | cut -d. -f1)
+  UBUNTU_VER=${UBUNTU_VER:-0}
+  sudo apt update -qq || true
+  if [ "$MINIMAL" = "1" ]; then
+    sudo apt install -y git curl unzip zsh stow || true
+  else
+    sudo apt install -y git curl unzip wget zsh build-essential tmux stow || true
+  fi
 fi
+
+# TPM (matches TMUX_PLUGIN_MANAGER_PATH in tmux/.tmux.conf)
+if [ "$MINIMAL" = "0" ]; then
+  TPM_DIR="$HOME/.config/tmux/.tmux/plugins/tpm"
+  if [ ! -d "$TPM_DIR" ]; then
+    mkdir -p "$(dirname "$TPM_DIR")"
+    git clone https://github.com/tmux-plugins/tpm "$TPM_DIR" || true
+  fi
+fi
+
 # oh-my-zsh + plugins
 say "STAGE 2: shell"
 if [ ! -d "$HOME/.oh-my-zsh" ]; then
@@ -44,7 +94,7 @@ if ! have starship; then
 fi
 
 if ! have fzf; then
-  [ "$UBUNTU_VER" -ge 20 ] && sudo apt install -y fzf || true
+  [ "$IS_ARCH" = "0" ] && [ "${UBUNTU_VER:-0}" -ge 20 ] && sudo apt install -y fzf || true
   if ! have fzf; then
     [ ! -d "$HOME/.fzf" ] && git clone --depth 1 https://github.com/junegunn/fzf.git "$HOME/.fzf"
     "$HOME/.fzf/install" --all --no-update-rc || true
@@ -52,13 +102,13 @@ if ! have fzf; then
 fi
 
 if ! have zoxide; then
-  [ "$UBUNTU_VER" -ge 22 ] && sudo apt install -y zoxide || true
+  [ "$IS_ARCH" = "0" ] && [ "${UBUNTU_VER:-0}" -ge 22 ] && sudo apt install -y zoxide || true
   if ! have zoxide; then
     curl -fsSL https://raw.githubusercontent.com/ajeetdsouza/zoxide/main/install.sh | bash || true
   fi
 fi
 
-# neovim, sesh
+# neovim, sesh, yazi, tv
 say "STAGE 4: binary installs"
 LOCAL_BIN="$HOME/.local/bin"
 mkdir -p "$LOCAL_BIN"
@@ -71,14 +121,14 @@ if ! have nvim; then
   rm /tmp/nvim.tar.gz
 fi
 
-if ! have sesh; then
+if [ "$MINIMAL" = "0" ] && ! have sesh; then
   info "Installing sesh..."
   curl -fsSL "https://github.com/joshmedeski/sesh/releases/latest/download/sesh_Linux_x86_64.tar.gz" -o /tmp/sesh.tar.gz
   tar -C "$LOCAL_BIN" -xzf /tmp/sesh.tar.gz sesh
   rm /tmp/sesh.tar.gz
 fi
 
-if ! have yazi; then
+if [ "$MINIMAL" = "0" ] && ! have yazi; then
   info "Installing yazi..."
   curl -fsSL "https://github.com/sxyazi/yazi/releases/latest/download/yazi-x86_64-unknown-linux-gnu.zip" -o /tmp/yazi.zip
   unzip -q /tmp/yazi.zip -d /tmp/yazi-extracted
@@ -96,7 +146,7 @@ if grep -qi microsoft /proc/version 2>/dev/null && ! have win32yank.exe; then
   rm /tmp/win32yank.zip
 fi
 
-if ! have tv; then
+if [ "$MINIMAL" = "0" ] && ! have tv; then
   info "Installing tv"
   curl -fsSL https://alexpasmantier.github.io/television/install.sh | bash
 fi

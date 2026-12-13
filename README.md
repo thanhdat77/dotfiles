@@ -1,14 +1,14 @@
 # Fenix Dotfiles
 
-Personal Linux/WSL2 development environment managed with **GNU Stow**.
+Personal Arch/Omarchy and Linux/WSL2 development environment managed with **GNU Stow**.
 
-Focused on a fast terminal workflow: Zsh, Herdr, tmux, Neovim, workspace switching, fuzzy search, and WSL clipboard support.
+Focused on a fast terminal workflow: Zsh, Herdr, tmux, Neovim, workspace switching, fuzzy search, and Wayland/WSL clipboard support.
 
 ## Features
 
 - **Zsh** with vi-mode, autosuggestions, syntax highlighting, fzf-tab, Atuin history
 - **Herdr** with `Ctrl-T` / `prefix+t` Picker Plus for workspaces, servers, agents, projects, and dirs
-- **tmux** with `C-Space` prefix, pane/window shortcuts, WSL clipboard copy
+- **tmux** with `C-Space` prefix, pane/window shortcuts, Wayland (`wl-copy`) / WSL clipboard copy
 - **Neovim** LazyVim-based config
 - **Television + sesh** kept for legacy/fallback project switching
 - **Starship**, **Yazi**, **Lazygit**, custom scripts
@@ -122,7 +122,7 @@ Ctrl+Space
 | Key | Action |
 |---|---|
 | `v` | Begin visual selection |
-| `Ctrl+Shift+C` | Copy selection to clipboard via `win32yank.exe` |
+| `Ctrl+Shift+C` | Copy selection to clipboard via `wl-copy` (Wayland) or `win32yank.exe` (WSL) |
 
 ## Useful Guides
 
@@ -156,6 +156,6 @@ Ctrl+Space
 
 ## Notes
 
-- Optimized for Ubuntu/Debian and WSL2.
-- Clipboard integration uses `win32yank.exe` when running inside WSL.
+- Supports **Omarchy / Arch Linux** (`pacman` + Wayland `wl-copy`) as well as Ubuntu/Debian and WSL2.
+- Clipboard integration auto-detects `wl-copy` on Wayland and falls back to `win32yank.exe` inside WSL.
 - GNU Stow is the source of truth; edit files in this repo, then re-stow if needed.

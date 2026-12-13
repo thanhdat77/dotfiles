@@ -54,6 +54,7 @@ auto_switch = false
 # manifest_check = true
 
 channel = "stable"
+version_check = false
 [keys]
 # Prefix key to enter prefix mode (default: "ctrl+b")
 # Examples: "ctrl+b", "f12", "esc", "-"
