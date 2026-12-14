@@ -45,11 +45,11 @@ say "STAGE 1: base packages"
 if [ "$IS_ARCH" = "1" ]; then
   if [ "$MINIMAL" = "1" ]; then
     install_arch_pkgs \
-      git curl unzip zsh stow atuin neovim \
+      git curl unzip zsh stow atuin neovim fcitx5-unikey \
       fzf zoxide starship ripgrep fd bat eza wl-clipboard
   else
     install_arch_pkgs \
-      git curl unzip wget zsh base-devel tmux stow \
+      git curl unzip wget zsh base-devel tmux stow fcitx5-unikey \
       fzf zoxide neovim starship ripgrep fd bat eza \
       broot atuin tealdeer yazi television tree wl-clipboard
   fi

@@ -19,11 +19,11 @@ MINIMAL=0
 SELECTED_PKGS=()
 if [ "${1:-}" = "--minimal" ]; then
   MINIMAL=1
-  SELECTED_PKGS=(zsh nvim atuin herdr)
+  SELECTED_PKGS=(zsh nvim atuin herdr fcitx5 ghostty)
 elif [ "$#" -gt 0 ]; then
   SELECTED_PKGS=("$@")
 else
-  SELECTED_PKGS=(zsh tmux starship yazi scripts atuin nvim sesh television lazygit herdr)
+  SELECTED_PKGS=(zsh tmux starship yazi scripts atuin nvim sesh television lazygit herdr fcitx5 ghostty)
 fi
 
 if [ "$MINIMAL" = "1" ]; then
@@ -53,6 +53,18 @@ for pkg in "${SELECTED_PKGS[@]}"; do
     herdr)
       mkdir -p "$HOME/.config/herdr/plugins"
       STOW_LINKS+=("$HOME/.config/herdr/config.toml" "$HOME/.config/herdr/plugins/config")
+      ;;
+    fcitx5)
+      mkdir -p "$HOME/.config/fcitx5/conf" "$HOME/.config/fcitx5/unikey"
+      STOW_LINKS+=(
+        "$HOME/.config/fcitx5/profile"
+        "$HOME/.config/fcitx5/conf/unikey.conf"
+        "$HOME/.config/fcitx5/unikey/keymap.txt"
+      )
+      ;;
+    ghostty)
+      mkdir -p "$HOME/.config/ghostty"
+      STOW_LINKS+=("$HOME/.config/ghostty/config")
       ;;
     scripts)    STOW_LINKS+=("$HOME/custom_scripts") ;;
   esac

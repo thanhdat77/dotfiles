@@ -1,0 +1,11 @@
+z = Tone0
+r = Tone1
+f = Tone2
+s = Tone3
+x = Tone4
+j = Tone5
+a = Roof-A
+e = Roof-E
+o = Roof-O
+d = D-Mark
+w = Telex-W
