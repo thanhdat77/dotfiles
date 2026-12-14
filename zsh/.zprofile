@@ -3,8 +3,9 @@
 [[ -r /usr/share/omarchy/default/bash/env-bootstrap ]] && source /usr/share/omarchy/default/bash/env-bootstrap
 
 export LANG="${LANG:-en_US.UTF-8}"
-# Add local ~/custom_scripts to the PATH
+# Add local ~/custom_scripts and ~/.cargo/bin to PATH
 export PATH="$HOME/custom_scripts:$PATH"
+[ -d "$HOME/.cargo/bin" ] && export PATH="$HOME/.cargo/bin:$PATH"
 # Tmux (only override when dotfiles .tmux.conf is stowed)
 if [ -f "$HOME/.tmux.conf" ]; then
   export TMUX_CONF="$HOME/.tmux.conf"

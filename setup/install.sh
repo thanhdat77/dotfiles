@@ -50,7 +50,10 @@ for pkg in "${SELECTED_PKGS[@]}"; do
     atuin)      STOW_LINKS+=("$HOME/.config/atuin") ;;
     nvim)       STOW_LINKS+=("$HOME/.config/nvim") ;;
     lazygit)    STOW_LINKS+=("$HOME/.config/lazygit/config.yml") ;;
-    herdr)      STOW_LINKS+=("$HOME/.config/herdr/config.toml" "$HOME/.config/herdr/plugins") ;;
+    herdr)
+      mkdir -p "$HOME/.config/herdr/plugins"
+      STOW_LINKS+=("$HOME/.config/herdr/config.toml" "$HOME/.config/herdr/plugins/config")
+      ;;
     scripts)    STOW_LINKS+=("$HOME/custom_scripts") ;;
   esac
 done
