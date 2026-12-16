@@ -1,11 +1,13 @@
-z = Tone0
-r = Tone1
-f = Tone2
-s = Tone3
-x = Tone4
-j = Tone5
-a = Roof-A
-e = Roof-E
-o = Roof-O
-d = D-Mark
-w = Telex-W
+; This is UniKey user-defined key mapping file, generated from UniKey (Fcitx 5)
+
+Z = Tone0
+R = Tone1
+F = Tone2
+S = Tone3
+X = Tone4
+J = Tone5
+A = Roof-A
+E = Roof-E
+O = Roof-O
+D = D-Mark
+W = Hook-Bowl

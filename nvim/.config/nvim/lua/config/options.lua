@@ -11,11 +11,16 @@ if vim.fn.has("wsl") == 1 then
     cache_enabled = 0,
   }
 end
--- Function to clear backgrounds
+-- Function to clear backgrounds while preserving fg and other attributes
 local function transparent_back()
   local groups = { "Normal", "NormalNC", "SignColumn", "NormalFloat", "StatusLine" }
   for _, group in ipairs(groups) do
-    vim.api.nvim_set_hl(0, group, { bg = "none", ctermbg = "none" })
+    local ok, hl = pcall(vim.api.nvim_get_hl, 0, { name = group, link = false })
+    if ok then
+      hl.bg = nil
+      hl.ctermbg = nil
+      vim.api.nvim_set_hl(0, group, hl)
+    end
   end
 end
 

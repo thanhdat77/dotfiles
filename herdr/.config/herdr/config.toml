@@ -26,12 +26,32 @@ onboarding = false
 # red = "#ff6188"
 # green = "#a6e3a1"
 
-name = "one-light"
+name = "rose-pine-dawn"
 auto_switch = false
+
+# Porcelain & Clay palette (https://github.com/thanhdat77/porcelain-clay)
+[theme.custom]
+accent = "#9E5A3C"
+panel_bg = "#FAFAF7"
+surface_dim = "#F2EFE9"
+surface0 = "#E5DFD5"
+surface1 = "#E8DFD3"
+overlay0 = "#546E7A"
+overlay1 = "#7A7066"
+text = "#2E2A26"
+subtext0 = "#575049"
+red = "#B84A39"
+green = "#287F52"
+yellow = "#946728"
+blue = "#256B9D"
+teal = "#187F83"
+mauve = "#A03071"
+peach = "#9E5A3C"
+
 [terminal]
 # Executable used for new interactive panes.
 # Empty means $SHELL, then /bin/sh.
-# default_shell = ""
+default_shell = "/usr/bin/zsh"
 
 # Startup mode for new interactive pane shells: "auto", "login", or "non_login".
 # "auto" uses login shells on macOS and keeps the current behavior elsewhere.
@@ -86,7 +106,7 @@ reload_config = "prefix+shift+r"
 # next_agent = ""         # optional, unset by default
 # focus_agent = ""        # optional indexed binding, e.g. "prefix+alt+1..9"
 # remote_image_paste = "ctrl+v" # only active in herdr --remote; empty disables raw-key image paste
-new_tab = ""
+new_tab = "prefix+c"
 # rename_tab = "prefix+shift+t"
 # previous_tab = "prefix+p"
 # next_tab = "prefix+n"
@@ -155,13 +175,6 @@ key = "prefix+l"
 type = "plugin_action"
 command = "herdr-navigator.jump-back"
 description = "last workspace"
-
-#@ Server-aware new tab: reconnects automatically when current workspace has .herdr-server.toml.
-[[keys.command]]
-key = "prefix+c"
-type = "plugin_action"
-command = "herdr-server-aware.new-server-tab"
-description = "smart server tab"
 
 #@ Git-aware read-only file viewer in its own tab.
 [[keys.command]]
